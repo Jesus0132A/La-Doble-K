@@ -1,0 +1,26 @@
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Dependencias y archivos temporales
+node_modules/
+*.log
+.env
+.env.*
+
+# Firebase CLI
+.firebase/
+firebase-debug.log
+firestore-debug.log
+
+# Credenciales: nunca al repo
+serviceAccount*.json
+*-firebase-adminsdk-*.json
+*.pem
+*.key

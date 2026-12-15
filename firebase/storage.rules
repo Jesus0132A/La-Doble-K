@@ -1,0 +1,10 @@
+rules_version = '2';
+
+// La página y el panel no usan Firebase Storage: se deja cerrado por completo.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

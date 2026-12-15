@@ -3,15 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <!-- Seguridad: solo se permite cargar código y datos de los orígenes listados. Si agregas una librería o servicio nuevo, agrégalo aquí. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Yukis Kikis · Crepas, Waffles y Yukis en Monterrey</title>
   <meta name="description" content="Yukis Kikis, Monterrey N.L.: crepas gourmet, waffles belgas, fresas con crema y Yukis. Arma tu antojo, agrega al carrito y pídelo por WhatsApp. Martes a Domingo de 6:00 PM a 10:30 PM." />
   <meta name="theme-color" content="#0038E2" />
-  <link rel="icon" href="./logo_nuevo_icono.png" type="image/png" />
-  <!-- Vista previa al compartir el link (WhatsApp, Facebook). og:image funciona mejor con el link COMPLETO de tu página: ver LEEME -->
+  <link rel="icon" href="./assets/img/brand/logo-icono.png" type="image/png" />
+  <!-- Vista previa al compartir el link (WhatsApp, Facebook). og:image funciona mejor con el link COMPLETO de tu página: ver README.md -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Yukis Kikis · Crepas, Waffles y Yukis en Monterrey" />
   <meta property="og:description" content="Arma tu antojo y pídelo en línea. Crepas, waffles, fresas con crema, Yukis, Ice Lattes, frappés, smoothies y chocoflan." />
-  <meta property="og:image" content="https://jesus0132a.github.io/La-Doble-K/og-image.jpg" />
+  <meta property="og:image" content="https://jesus0132a.github.io/La-Doble-K/assets/img/brand/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -19,8 +22,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="./styles.css?v=25" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=26" />
 </head>
 <body>
 
@@ -31,7 +34,7 @@
     <div class="site-notice" id="site-notice" role="status" hidden></div>
     <div class="nav-inner">
       <a class="brand" href="#inicio" aria-label="Yukis Kikis, ir al inicio">
-        <img src="./logo_nuevo_icono.png" alt="Logotipo Yukis Kikis" width="46" height="46" />
+        <img src="./assets/img/brand/logo-icono.png" alt="Logotipo Yukis Kikis" width="46" height="46" />
         <span class="brand-name">Yukis<b>Kikis</b></span>
       </a>
 
@@ -69,12 +72,12 @@
       <div class="hero-sticky" id="hero-sticky">
 
         <!-- El video ocupa toda la pantalla, centrado y sin filtros que lo oscurezcan -->
-        <!-- El src lo asigna app.js al cargar: alterna entre video_crepa.mp4 y video_yuki.mp4 (en celular, las versiones _cel) -->
+        <!-- El src lo asigna app.js al cargar: alterna entre assets/video/crepa.mp4 y yuki.mp4 (en celular, las versiones -cel) -->
         <video id="scroll-video" class="hero-fullscreen-video"
                muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback
                aria-label="Video de postres Yukis Kikis que avanza mientras haces scroll"></video>
         <!-- Respaldo si el video no carga: la foto real, también a pantalla completa -->
-        <img class="hero-fullscreen-fallback" id="video-fallback" src="./hero-fallback.webp" alt="Crepa gourmet de Yukis Kikis" />
+        <img class="hero-fullscreen-fallback" id="video-fallback" src="./assets/img/brand/hero-fallback.webp" alt="Crepa gourmet de Yukis Kikis" />
 
         <!-- Solo un degradado radial sutil detrás del texto (el centro queda libre) -->
         <div class="hero-scrim" aria-hidden="true"></div>
@@ -162,8 +165,8 @@
         <!-- Se turnan solas: logo → crepa (app.js cambia la foto cada 3.5 s) -->
         <figure class="brand-figure" data-reveal>
           <div class="photo is-loaded photo-gallery brand-slides">
-            <img class="is-on" src="./logo_nuevo.webp" alt="Logotipo de Yukis Kikis: dos K azules con destellos amarillos" width="900" height="600" decoding="async" />
-            <img src="./marca-crepa.webp" alt="Crepa con Nutella y fresa de Yukis Kikis" width="900" height="600" loading="lazy" decoding="async" />
+            <img class="is-on" src="./assets/img/brand/logo.webp" alt="Logotipo de Yukis Kikis: dos K azules con destellos amarillos" width="900" height="600" decoding="async" />
+            <img src="./assets/img/brand/marca-crepa.webp" alt="Crepa con Nutella y fresa de Yukis Kikis" width="900" height="600" loading="lazy" decoding="async" />
           </div>
         </figure>
 
@@ -208,7 +211,7 @@
       </div>
     </section>
 
-    <!-- ============ PUESTOS EN EL MERCADO (se editan en puestos.js) ============ -->
+    <!-- ============ PUESTOS EN EL MERCADO (se editan en data/puestos.js) ============ -->
     <section class="section" id="puestos">
       <div class="wrap">
         <header class="section-head" data-reveal>
@@ -255,7 +258,7 @@
     <div class="wrap footer-grid">
       <div class="footer-brand">
         <a class="brand brand-light" href="#inicio" aria-label="Yukis Kikis">
-          <img src="./logo_nuevo_icono.png" alt="" width="56" height="56" loading="lazy" />
+          <img src="./assets/img/brand/logo-icono.png" alt="" width="56" height="56" loading="lazy" />
           <span class="brand-name">Yukis<b>Kikis</b></span>
         </a>
         <p>Crepas, waffles, fresas con crema, Yukis e Ice Lattes. Hechos con fruta fresca en Monterrey, N.L.</p>
@@ -399,9 +402,10 @@
   <!-- ===== Librerías (el orden importa) ===== -->
   <!-- Se quitó Three.js (el 3D estaba apagado): la página carga más rápido -->
   <!-- GSAP + ScrollTrigger -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="./puestos.js?v=25"></script>
-  <script src="./app.js?v=25"></script>
+  <!-- integrity: si el CDN llegara a servir un archivo alterado, el navegador no lo ejecuta -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="./data/puestos.js?v=26"></script>
+  <script src="./assets/js/app.js?v=26"></script>
 </body>
 </html>

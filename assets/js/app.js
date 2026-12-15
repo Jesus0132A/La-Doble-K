@@ -40,10 +40,10 @@
       facebook: 'https://www.facebook.com/share/1CQ5jbjxVg/?mibextid=wwXIfr'
     },
     heroVideos: [                        // se alternan entre visitas; usa ?video=yuki o ?video=crepa para forzar uno
-      { key: 'crepa', src: './video_crepa.mp4', srcMobile: './video_crepa_cel.mp4', poster: '', hint: 'Desliza para girar la crepa' },
-      { key: 'yuki', src: './video_yuki.mp4', srcMobile: './video_yuki_cel.mp4', poster: '', hint: 'Desliza para ver tu Yuki' }
+      { key: 'crepa', src: './assets/video/crepa.mp4', srcMobile: './assets/video/crepa-cel.mp4', poster: '', hint: 'Desliza para girar la crepa' },
+      { key: 'yuki', src: './assets/video/yuki.mp4', srcMobile: './assets/video/yuki-cel.mp4', poster: '', hint: 'Desliza para ver tu Yuki' }
     ],
-    mobileQuery: '(max-width: 768px)',   // celulares: usan los videos _cel; computadora y tablet grande usan los de siempre
+    mobileQuery: '(max-width: 768px)',   // celulares: usan los videos -cel; computadora y tablet grande usan los de siempre
     video: {
       scrub: 0.5,                        // suavizado de GSAP ScrollTrigger (0.5 – 1)
       smoothing: 0.18,                   // suavizado de respaldo si GSAP no cargó
@@ -187,30 +187,30 @@
 
   /* Fotos: se prueba cada archivo en orden y se usa el primero que exista. */
   const POSTER = {
-    crepa: ['./poster-crepa.webp'],
-    waffle: ['./poster-waffle.webp'],
-    fresas: ['./poster-fresas.webp']
+    crepa: ['./assets/img/posters/crepa.webp'],
+    waffle: ['./assets/img/posters/waffle.webp'],
+    fresas: ['./assets/img/posters/fresas.webp']
   };
 
   /* Tarjetas del MENÚ. chips = lista que se muestra como toppings/sabores (el personalizador tiene todo). */
   const MENU = [
-    { id: 'crepa', title: 'Crepa', emoji: '🥞', photos: [{ src: './menu-crepa.webp' }],
+    { id: 'crepa', title: 'Crepa', emoji: '🥞', photos: [{ src: './assets/img/menu/crepa.webp' }],
       quick: { type: 'crepa', style: 'dulce', ingredients: ['nutella', 'fresa'] } },
-    { id: 'waffle', title: 'Waffle', emoji: '🧇', photos: [{ src: './menu-waffle.webp' }],
+    { id: 'waffle', title: 'Waffle', emoji: '🧇', photos: [{ src: './assets/img/menu/waffle.webp' }],
       quick: { type: 'waffle', style: 'normal', ingredients: ['nutella', 'fresa'] } },
-    { id: 'fresas', title: 'Fresas con Crema', emoji: '🍓', photos: [{ src: './menu-fresas.webp' }],
+    { id: 'fresas', title: 'Fresas con Crema', emoji: '🍓', photos: [{ src: './assets/img/menu/fresas.webp' }],
       quick: { type: 'fresas', size: 'chica', ingredients: ['lechera'] } },
-    { id: 'yuki', title: 'Yuki', emoji: '🍧', photos: [{ src: './menu-yuki.webp' }],
+    { id: 'yuki', title: 'Yuki', emoji: '🍧', photos: [{ src: './assets/img/menu/yuki.webp' }],
       quick: { type: 'yuki', size: 'chica', flavors: ['limon'] } },
-    { id: 'latte', title: 'Ice Lattes', emoji: '☕', sub: 'Caramelo · Oreo · Fresa · Nutella', photos: [{ src: './menu-latte.webp' }],
+    { id: 'latte', title: 'Ice Lattes', emoji: '☕', sub: 'Caramelo · Oreo · Fresa · Nutella', photos: [{ src: './assets/img/menu/latte.webp' }],
       quick: { type: 'latte' }, cta: 'Elegir sabor' },
-    { id: 'frappe', title: 'Frappés', emoji: '🥤', sub: 'Oreo · Fresas con crema · Capuccino · Moka', photos: [{ src: './menu-frappe.webp' }],
+    { id: 'frappe', title: 'Frappés', emoji: '🥤', sub: 'Oreo · Fresas con crema · Capuccino · Moka', photos: [{ src: './assets/img/menu/frappe.webp' }],
       quick: { type: 'frappe' }, cta: 'Elegir sabor' },
-    { id: 'smoothie', title: 'Smoothies', emoji: '🥭', sub: 'Mango · Maracuyá · Kiwi', photos: [{ src: './menu-smoothie.webp' }],
+    { id: 'smoothie', title: 'Smoothies', emoji: '🥭', sub: 'Mango · Maracuyá · Kiwi', photos: [{ src: './assets/img/menu/smoothie.webp' }],
       quick: { type: 'smoothie' }, cta: 'Elegir sabor' },
-    { id: 'chocoflan', title: 'Chocoflan', emoji: '🍮', sub: 'Incluye 2 toppings', photos: [{ src: './menu-chocoflan.webp' }],
+    { id: 'chocoflan', title: 'Chocoflan', emoji: '🍮', sub: 'Incluye 2 toppings', photos: [{ src: './assets/img/menu/chocoflan.webp' }],
       quick: { type: 'chocoflan', ingredients: ['cajeta', 'nuez'] } },
-    { id: 'bebida', title: 'Bebidas', emoji: '🥤', sub: 'Coca-Cola · Agua · Café caliente', photos: [{ src: './menu-bebidas.webp' }],
+    { id: 'bebida', title: 'Bebidas', emoji: '🥤', sub: 'Coca-Cola · Agua · Café caliente', photos: [{ src: './assets/img/menu/bebidas.webp' }],
       quick: { type: 'bebida' }, cta: 'Elegir bebida' }
   ];
 
@@ -1295,13 +1295,13 @@
 
   /* ------------------------------------------------------------------------
      11 · HERO: VIDEO ALEATORIO A PANTALLA COMPLETA CONTROLADO POR SCROLL
-     · Se alternan video_crepa_nuevo.mp4 y video_yuki_mango.mp4 (si uno falla, se prueba el otro).
+     · Se alternan assets/video/crepa.mp4 y yuki.mp4 (si uno falla, se prueba el otro).
      · El video se descarga completo a memoria (blob): así siempre se puede "saltar" a cualquier
        cuadro y el scroll va fluido, aunque el servidor no soporte rangos de bytes.
      · Si el video se pierde, se reintenta solo (sin tener que recargar la página).
      Consejo de exportación (ffmpeg) para el scrub más fluido, cada cuadro es clave:
        ffmpeg -i entrada.mp4 -an -vf "scale=960:-2,fps=30" -c:v libx264 -crf 28 \
-              -g 1 -keyint_min 1 -pix_fmt yuv420p -movflags +faststart video_crepa_nuevo.mp4
+              -g 1 -keyint_min 1 -pix_fmt yuv420p -movflags +faststart assets/video/crepa.mp4
      ------------------------------------------------------------------------ */
   const hero = $('#inicio');
   const heroStage = $('#hero-sticky');
@@ -1373,7 +1373,7 @@
     // Celular = pantalla angosta, o el aparato mismo es de pantalla chica (aunque el navegador pida "sitio de escritorio")
     const isMobile = (window.matchMedia && window.matchMedia(CONFIG.mobileQuery).matches) || Math.min(screen.width, screen.height) <= 600;
     if (!isMobile) return ordered;
-    // En celular: primero el video _cel; si no existe, se usa el de computadora como respaldo
+    // En celular: primero el video -cel; si no existe, se usa el de computadora como respaldo
     return ordered.flatMap((v) => (v.srcMobile ? [{ ...v, src: v.srcMobile }, v] : [v]));
   }
 
