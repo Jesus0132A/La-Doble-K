@@ -71,6 +71,14 @@
   /* Conexión con la app de administración (Firebase). Si falla, la página usa los valores de este archivo. */
   const FB = { project: 'yukis-kikis', key: 'AIzaSyBGKEdHsQ3fJJf_cyt5Nb1aOlniVm_VNGk' };
   const FS_BASE = `https://firestore.googleapis.com/v1/projects/${FB.project}/databases/(default)/documents`;
+  /* Los pedidos van a KikisApp (Supabase). Firebase solo se usa para leer precios, avisos y puestos.
+     En tu computadora (localhost) se usa el proyecto de DESARROLLO, así las pruebas nunca llegan a producción. */
+  const SB_PROJECTS = { prod: 'whkbmhxnjhsjqugjcaas', dev: 'cmmfrwumghavwfafsoxe' };
+  /* Desarrollo = la página abierta desde esta PC o desde la red local (LAN): localhost, IPs privadas
+     (10.x, 172.16-31.x, 192.168.x) o nombres .local. En GitHub Pages siempre es producción. */
+  const IS_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\]|10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2}|[a-z0-9-]+\.local)$/i.test(location.hostname);
+  const SB_ORDER_URL = `https://${IS_LOCAL ? SB_PROJECTS.dev : SB_PROJECTS.prod}.supabase.co/functions/v1/web-order`;
+  if (IS_LOCAL) console.info('[Yukis Kikis] Modo desarrollo: los pedidos van al proyecto dev de Supabase.');
   let REMOTE = { notice: null, puestos: {} };
   const PRICE_DEFAULTS = { crepa_base: 80, waffle_base: 80, waffle_tres: 100, extra_topping: 10, crema_fresas_extra: 20,
     fresas_chica: 80, fresas_grande: 100, fresas_jumbo: 180, yuki_chica: 40, yuki_mediana: 50, yuki_grande: 90,
@@ -869,6 +877,7 @@
      ------------------------------------------------------------------------ */
   const askModal = $('#ask-modal');
   const orderModal = $('#order-modal');
+  const trackModal = $('#track-modal');
   let orderTimer = 0;
   let modalReturnFocus = null;
 
@@ -880,7 +889,7 @@
   }
   function hideModal(el) {
     el.hidden = true;
-    if (askModal.hidden && orderModal.hidden) document.body.classList.remove('modal-open');
+    if (askModal.hidden && orderModal.hidden && (!trackModal || trackModal.hidden)) document.body.classList.remove('modal-open');
     if (modalReturnFocus && modalReturnFocus.focus && document.contains(modalReturnFocus)) modalReturnFocus.focus({ preventScroll: true });
   }
 
@@ -895,7 +904,6 @@
   /* 2) Envía el pedido directo al panel de Yukis Kikis */
   let sending = false;
   let pendingCode = '';
-  let pendingNum = null;
   let CO_LAST_PLACE = '';
   async function sendOrder() {
     if (sending) return;
@@ -916,12 +924,14 @@
     btn.innerHTML = label;
     btn.disabled = cart.length === 0;
     if (!ok) {
-      showCoError(`No pudimos enviar tu pedido. Revisa tu conexión e inténtalo otra vez 🙏, o mándanoslo por WhatsApp con el botón de abajo (ya va escrito). [${res.why || 'error'}]`, '#co-error');
+      if (res.newCode) pendingCode = '';   // al reintentar se genera un código nuevo
+      showCoError(`No pudimos enviar tu pedido (${res.why || 'error'}). Inténtalo otra vez 🙏, o mándanoslo por WhatsApp con el botón de abajo (ya va escrito).`, '#co-error');
       /* Respaldo: el mismo pedido, ya escrito, por WhatsApp (así nunca se pierde una venta) */
       if (waBack) { waBack.href = waUrl(orderMessage(code)); waBack.hidden = false; }
       return;
     }
     pendingCode = '';
+    const sentMode = CO.mode === 'delivery' ? 'delivery' : 'pickup';
     CO_LAST_PLACE = CO.mode === 'pickup' ? placeText() : '';
     cart = [];
     cartNotes.value = '';
@@ -932,9 +942,18 @@
     resetBuilder();
     const oc = $('#order-code');
     const os = $('#order-sub');
-    if (os) os.textContent = CO_LAST_PLACE ? `Lo recoges en: ${CO_LAST_PLACE}. Ya lo estamos preparando; si necesitamos confirmar algo, te contactamos.` : 'Ya lo estamos preparando. Si necesitamos confirmar algo, te contactamos.';
-    if (oc) oc.textContent = res.num ? `Tu pedido es el número ${res.num} de hoy` : `Tu código de pedido: #${code}`;
+    if (os) os.textContent = CO_LAST_PLACE ? `Lo recoges en: ${CO_LAST_PLACE}. Lo confirmamos en unos minutos; si necesitamos algo, te contactamos.` : 'Lo confirmamos en unos minutos; si necesitamos algo, te contactamos.';
+    if (oc) oc.textContent = res.label ? `Tu pedido es el ${res.label}` : `Tu código de pedido: #${code}`;
     clearTimeout(orderTimer);
+    /* Seguimiento: se guarda el pedido (también al recargar la página) y se abre la barra de progreso */
+    if (res.token && trackModal) {
+      trackAdd(code, res.token, res.label, sentMode);
+      closeCart();
+      openTracking(code, true);
+      return;
+    }
+    const trackBtn = $('#order-track');
+    if (trackBtn) trackBtn.hidden = true;
     showModal(orderModal, '#order-more');
   }
 
@@ -969,6 +988,14 @@
     if (e.target.closest('#ask-more')) { hideModal(askModal); closeCart(); scrollToEl('#menu'); toast('Elige lo que quieras agregar 🧇'); return; }
     if (e.target.closest('#ask-send')) { hideModal(askModal); sendOrder(); return; }
 
+    if (e.target.closest('#order-track')) { hideModal(orderModal); closeCart(); openTracking(); return; }
+    const tPick = e.target.closest('[data-track-pick]');
+    if (tPick) { trackSelected = tPick.dataset.trackPick; $('#track-title').textContent = 'Tu pedido'; renderTracking(); return; }
+    if (e.target.closest('[data-track-close]')) { hideModal(trackModal); return; }
+    const tOpen = e.target.closest('[data-track-open]');
+    if (tOpen) { openTracking(tOpen.dataset.trackOpen); return; }
+    const tX = e.target.closest('[data-track-x]');
+    if (tX) { dismissTrackingPill(tX.dataset.trackX); return; }
     if (e.target.closest('[data-order-close]') || e.target.closest('#order-more')) { hideModal(orderModal); closeCart(); return; }
     if (e.target.closest('#order-reset')) {
       hideModal(orderModal);
@@ -988,6 +1015,7 @@
     if (e.key !== 'Escape') return;
     if (!askModal.hidden) hideModal(askModal);
     else if (!orderModal.hidden) hideModal(orderModal);
+    else if (trackModal && !trackModal.hidden) hideModal(trackModal);
     else if (cartModal.classList.contains('is-open')) closeCart();
   });
 
@@ -1594,15 +1622,6 @@
     if ('arrayValue' in v) return (v.arrayValue.values || []).map(fsDecode);
     return null;
   }
-  function fsEncode(v) {
-    if (v === null || v === undefined) return { nullValue: null };
-    if (typeof v === 'string') return { stringValue: v };
-    if (typeof v === 'boolean') return { booleanValue: v };
-    if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
-    if (Array.isArray(v)) return { arrayValue: { values: v.map(fsEncode) } };
-    const fields = {}; Object.entries(v).forEach(([k, x]) => { fields[k] = fsEncode(x); });
-    return { mapValue: { fields } };
-  }
 
   let lastMenuSig = Object.keys(TYPES).map(minPrice).join(',');
   function applyPrices(p) {
@@ -1673,8 +1692,9 @@
 
   function saveOrderRemote(code) {
     const delivery = CO.mode === 'delivery';
+    /* Solo datos del cliente y del carrito: el estado, el origen y la fecha los decide el servidor. */
     const o = {
-      code, createdAt: Date.now(), date: monterreyDate(),
+      code,
       name: coName.value.trim().slice(0, 60),
       phone: coPhone.value.trim().slice(0, 20),
       mode: delivery ? 'delivery' : 'pickup',
@@ -1683,48 +1703,358 @@
       address: delivery ? addrString().slice(0, 300) : '',
       addr: delivery ? addrParts() : {},
       pay: CO.pay || '',
-      items: cart.map((i) => ({ name: i.name, qty: i.qty, price: i.price, lines: i.lines.slice(0, 30), spec: i.spec })),
-      subtotal: cartSubtotal(), total: cartSubtotal(),
-      notes: cartNotes.value.trim().slice(0, 500),
-      status: 'nuevo', source: 'web'
+      items: cart.map((i) => ({ name: i.name, qty: i.qty, price: i.price, lines: i.lines.slice(0, 30) })),
+      total: cartSubtotal(),
+      notes: cartNotes.value.trim().slice(0, 500)
     };
-    /* El número del pedido (1, 2, 3… del día) se reserva en un contador (counters/AAAA-MM-DD) con control de concurrencia:
-       el cliente y el panel ven el mismo número. */
-    const H = { 'Content-Type': 'application/json' };
+    /* El pedido va a KikisApp (Supabase) por la función web-order. Llega como "por confirmar";
+       el servidor le asigna su número del día (W-X), que es el que ve el cliente. */
     const ctrl = 'AbortController' in window ? new AbortController() : null;
     const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 25000);
-    const call = (url, opt) => fetch(url, Object.assign({ signal: ctrl ? ctrl.signal : undefined }, opt));
-    const why = async (r) => { let m = ''; try { const j = await r.json(); m = (j.error && (j.error.status || j.error.message)) || ''; } catch (_) { /* ignore */ } return `${r.status} ${String(m).slice(0, 60)}`.trim(); };
     return (async () => {
       try {
-        /* 1) reservar número */
-        if (!(pendingNum && pendingNum.date === o.date)) {
-          let num = 0;
-          for (let attempt = 0; attempt < 8 && !num; attempt++) {
-            if (attempt) await new Promise((res) => setTimeout(res, 100 + Math.random() * 300 * attempt));   // espera aleatoria si varios piden a la vez
-            const g = await call(`${FS_BASE}/counters/${o.date}?key=${FB.key}`, { cache: 'no-store' });
-            if (g.status === 404) {
-              const c = await call(`${FS_BASE}/counters?documentId=${o.date}&key=${FB.key}`, { method: 'POST', headers: H, body: JSON.stringify({ fields: { n: { integerValue: '1' } } }) });
-              if (c.ok) num = 1; else if (c.status !== 409 && c.status !== 400 && c.status !== 412) return { ok: false, why: 'contador ' + await why(c) };
-            } else if (g.ok) {
-              const j = await g.json();
-              const n = Number(fsDecode(j.fields && j.fields.n)) || 0;
-              const u = await call(`${FS_BASE}/counters/${o.date}?currentDocument.updateTime=${encodeURIComponent(j.updateTime)}&key=${FB.key}`, { method: 'PATCH', headers: H, body: JSON.stringify({ fields: { n: { integerValue: String(n + 1) } } }) });
-              if (u.ok) num = n + 1; else if (u.status !== 409 && u.status !== 400 && u.status !== 412) return { ok: false, why: 'contador ' + await why(u) };
-            } else return { ok: false, why: 'contador ' + await why(g) };
-          }
-          if (!num) return { ok: false, why: 'contador ocupado' };
-          pendingNum = { date: o.date, num };
+        const r = await fetch(SB_ORDER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(o),
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        let j = null;
+        try { j = await r.json(); } catch (_) { /* respuesta sin JSON */ }
+        if (r.ok && j && j.ok) {
+          /* token secreto para consultar el estado del pedido (si el servidor no lo manda, no hay seguimiento) */
+          const token = typeof j.token === 'string' && /^[A-Za-z0-9-]{8,100}$/.test(j.token) ? j.token : '';
+          /* número del día que ve el cliente (W-1, W-2, …) */
+          const label = typeof j.label === 'string' && /^W-\d{1,5}$/.test(j.label) ? j.label : '';
+          return { ok: true, token, label };
         }
-        /* 2) guardar el pedido con ese número */
-        o.num = pendingNum.num;
-        const r = await call(`${FS_BASE}/orders?documentId=${encodeURIComponent(code)}&key=${FB.key}`, { method: 'POST', headers: H, body: JSON.stringify({ fields: fsEncode(o).mapValue.fields }) });
-        if (r.ok) { const num = pendingNum.num; pendingNum = null; return { ok: true, num }; }
-        if (r.status === 409) { const num = pendingNum.num; pendingNum = null; return { ok: true, num }; }   // ya se había guardado
-        return { ok: false, why: 'pedido ' + await why(r) };
+        return {
+          ok: false,
+          why: (j && j.error) ? String(j.error).slice(0, 140) : `error ${r.status}`,
+          newCode: r.status === 409 && !!(j && j.retryWithNewCode)   // el código ya lo usó otro pedido
+        };
       } catch (e) { return { ok: false, why: e && e.name === 'AbortError' ? 'tiempo agotado' : 'sin conexión' }; } finally { clearTimeout(timer); }
     })();
   }
+
+  /* ------------------------------------------------------------------------
+     SEGUIMIENTO DEL PEDIDO
+     · Al enviar, el servidor da un token secreto; se guarda {code, token} en este navegador (máx. 5, 24 h).
+     · Cada 15 s (30 s con la pestaña oculta) se pregunta el estado a la función web-order-status.
+     · Sigue hasta 5 pedidos a la vez: una burbuja por pedido, el más nuevo arriba.
+     · Cuando uno pasa a "listo" suena un timbre, vibra (en celular) y se abre el seguimiento.
+     · Etapas: recibido → confirmado → preparando → listo → entregado (o rechazado).
+       En etapa final (entregado o rechazado) deja de consultar.
+     ------------------------------------------------------------------------ */
+  const SB_STATUS_URL = `https://${IS_LOCAL ? SB_PROJECTS.dev : SB_PROJECTS.prod}.supabase.co/functions/v1/web-order-status`;
+  const TRACK_KEY = 'yukiskikis_tracking_v1';
+  const TRACK_MAX = 5;
+  const TRACK_TTL = 24 * 60 * 60 * 1000;
+  const TRACK_EVERY = 15000;
+  const TRACK_EVERY_HIDDEN = 30000;   // con la pestaña oculta: más lento
+  const TRACK_STAGES = ['recibido', 'confirmado', 'preparando', 'listo', 'entregado', 'rechazado'];
+  const TRACK_FINAL = ['entregado', 'rechazado'];
+  const TRACK_STEP = { recibido: 1, confirmado: 2, preparando: 3, listo: 4, entregado: 4, rechazado: 1 };
+  const TRACK_STEP_NAMES = ['Recibido', 'Confirmado', 'Preparando', '¡Listo!'];
+
+  /* Lista guardada, ya limpia: válidos, de menos de 24 h, el más reciente primero, máx. 5 */
+  function trackLoad(now = Date.now()) {
+    let list = [];
+    try { list = JSON.parse(store.get(TRACK_KEY) || '[]'); } catch (_) { list = []; }
+    if (!Array.isArray(list)) list = [];
+    return list
+      .filter((t) => t && /^YK[A-Z0-9]{4}$/.test(t.code) && typeof t.token === 'string' && t.token
+        && Number.isFinite(t.savedAt) && now - t.savedAt >= 0 && now - t.savedAt < TRACK_TTL)
+      .sort((a, b) => b.savedAt - a.savedAt)
+      .slice(0, TRACK_MAX);
+  }
+  function trackSave(list) { store.set(TRACK_KEY, JSON.stringify(list.slice(0, TRACK_MAX))); }
+  function trackAdd(code, token, label, mode) {
+    const list = trackLoad().filter((t) => t.code !== code);
+    const status = label ? { stage: 'recibido', label, itemsReady: 0, itemsTotal: 0, mode: mode === 'delivery' ? 'delivery' : 'pickup', checkedAt: 0 } : null;
+    list.unshift({ code, token, savedAt: Date.now(), status, dismissed: false });
+    trackSave(list);
+    trackStart(true);
+  }
+  function trackPatch(code, patch) { trackSave(trackLoad().map((t) => (t.code === code ? Object.assign({}, t, patch) : t))); }
+  function trackRemove(code) { trackSave(trackLoad().filter((t) => t.code !== code)); }
+  const trackCurrent = () => trackLoad()[0] || null;
+
+  /* Solo se aceptan valores conocidos del servidor (nunca se pinta HTML con ellos) */
+  function trackClean(j) {
+    const stage = TRACK_STAGES.includes(j && j.stage) ? j.stage : 'recibido';
+    const label = typeof j.label === 'string' && /^W-\d{1,5}$/.test(j.label) ? j.label : null;
+    const total = Math.max(0, Math.min(99, parseInt(j.itemsTotal, 10) || 0));
+    const ready = Math.max(0, Math.min(total, parseInt(j.itemsReady, 10) || 0));
+    /* motivo del rechazo: texto plano (se pinta con textContent), solo si fue rechazado */
+    const reason = stage === 'rechazado' && typeof j.reason === 'string' ? j.reason.replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, 300) : '';
+    return { stage, label, reason, itemsReady: ready, itemsTotal: total, mode: j.mode === 'delivery' ? 'delivery' : 'pickup', checkedAt: Date.now() };
+  }
+
+  /* Texto amable por etapa */
+  function trackText(t) {
+    const s = t.status;
+    if (!s) return { msg: 'Recibimos tu pedido. En un momento lo confirmamos.', short: 'Pedido recibido' };
+    const num = s.label ? `${s.label} ` : '';
+    const recibido = { msg: 'Recibimos tu pedido. En un momento lo confirmamos.', short: `${num}· Recibido` };
+    switch (s.stage) {
+      case 'confirmado': return { msg: `¡Confirmado! Tu pedido ${num}está en la fila.`, short: `${num}· Confirmado` };
+      case 'preparando': return {
+        msg: s.itemsTotal ? `Preparando tu pedido (${s.itemsReady} de ${s.itemsTotal} listos) 👩‍🍳` : 'Estamos preparando tu pedido 👩‍🍳',
+        short: `${num}· Preparando${s.itemsTotal ? ` ${s.itemsReady}/${s.itemsTotal}` : ''}` };
+      case 'listo': return s.mode === 'delivery'
+        ? { msg: '¡Listo! Tu pedido va en camino 🛵', short: `${num}· ¡Va en camino!` }
+        : { msg: '¡Listo! Ya puedes pasar por él 🎉', short: `${num}· ¡Listo, pasa por él!` };
+      case 'entregado': return { msg: '¡Pedido entregado! Gracias por tu compra, que lo disfrutes 🧇', short: `${num}· Entregado ✓` };
+      case 'rechazado': return {
+        msg: s.reason ? 'No pudimos tomar tu pedido 😔. Si tienes dudas, escríbenos por WhatsApp.' : 'No pudimos tomar tu pedido 😔. Escríbenos por WhatsApp y lo resolvemos.',
+        short: `${num}· No aceptado` };
+      default: return recibido;
+    }
+  }
+
+  /* Pedido que se ve en la ventana de seguimiento (por código); si no hay, el más reciente */
+  let trackSelected = '';
+  const trackFind = (code) => trackLoad().find((t) => t.code === code) || null;
+  const trackShown = () => trackFind(trackSelected) || trackCurrent();
+  const trackName = (t) => (t.status && t.status.label ? t.status.label : `#${t.code}`);
+  const trackStageOf = (t) => (t.status ? t.status.stage : 'recibido');
+
+  function renderTracking() {
+    const list = trackLoad();
+    renderTrackPills(list);
+    if (!trackModal) return;
+    const t = trackShown();
+    if (!t) { if (!trackModal.hidden) hideModal(trackModal); return; }
+    renderTrackModal(t, list);
+  }
+
+  /* Burbujas fijas abajo a la izquierda: el pedido más nuevo arriba (máx. 5). Se arman con
+     textContent, nunca con HTML del servidor. */
+  function renderTrackPills(list) {
+    const box = $('#track-pills');
+    if (!box) return;
+    const visible = list.filter((t) => !t.dismissed);
+    const before = new Set(Array.from(box.querySelectorAll('[data-track-open]'), (b) => b.dataset.trackOpen));
+    box.hidden = !visible.length;
+    box.replaceChildren(...visible.map((t) => {
+      const stage = trackStageOf(t);
+      const pill = document.createElement('div');
+      pill.className = 'track-pill';
+      if (!before.has(t.code)) pill.classList.add('is-new');   // solo la nueva se anima al aparecer
+      pill.classList.toggle('is-ready', stage === 'listo' || stage === 'entregado');
+      pill.classList.toggle('is-rejected', stage === 'rechazado');
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'track-pill-open';
+      open.dataset.trackOpen = t.code;
+      open.setAttribute('aria-label', `Ver el estado del pedido ${trackName(t)}`);
+      const dot = document.createElement('span');
+      dot.className = 'track-pill-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      const text = document.createElement('span');
+      text.className = 'track-pill-text';
+      text.textContent = `🧾 ${t.status && t.status.label ? '' : `#${t.code} `}${trackText(t).short}`.replace(/\s+/g, ' ').replace(/^🧾 · /, '🧾 ').trim();
+      open.append(dot, text);
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'track-pill-x';
+      x.dataset.trackX = t.code;
+      x.setAttribute('aria-label', `Ocultar el pedido ${trackName(t)}`);
+      x.textContent = '✕';
+      pill.append(open, x);
+      return pill;
+    }));
+  }
+
+  function renderTrackModal(t, list) {
+    const stage = trackStageOf(t);
+    const step = TRACK_STEP[stage] || 1;
+    const rejected = stage === 'rechazado';
+    const ready = stage === 'listo' || stage === 'entregado';
+    const txt = trackText(t);
+
+    /* Botones para cambiar entre pedidos (solo si hay más de uno) */
+    const sw = $('#track-switch');
+    if (sw) {
+      sw.hidden = list.length < 2;
+      sw.replaceChildren(...(list.length < 2 ? [] : list.map((o) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'track-switch-btn';
+        b.dataset.trackPick = o.code;
+        const st = trackStageOf(o);
+        b.classList.toggle('is-ready', st === 'listo' || st === 'entregado');
+        b.classList.toggle('is-rejected', st === 'rechazado');
+        b.setAttribute('aria-pressed', String(o.code === t.code));
+        b.textContent = trackName(o);
+        return b;
+      })));
+    }
+
+    const bar = $('#track-bar');
+    bar.classList.toggle('is-ready', ready);
+    bar.classList.toggle('is-rejected', rejected);
+    bar.setAttribute('aria-valuenow', String(step));
+    bar.setAttribute('aria-valuetext', rejected ? 'Pedido no aceptado' : `Paso ${step} de 4: ${TRACK_STEP_NAMES[step - 1]}`);
+    $('#track-fill').style.width = rejected ? '0%' : `${((step - 1) / 3) * 100}%`;
+    $$('.track-steps li', bar).forEach((li) => {
+      const n = Number(li.dataset.step);
+      li.classList.toggle('is-done', !rejected && (n < step || stage === 'entregado'));
+      li.classList.toggle('is-current', !rejected && stage !== 'entregado' && n === step);
+    });
+    const num = $('#track-num');
+    num.hidden = !(t.status && t.status.label);
+    num.textContent = t.status && t.status.label ? t.status.label : '';
+    const codeEl = $('#track-code');
+    codeEl.hidden = !!(t.status && t.status.label);   // con número W-X ya no hace falta el código interno
+    codeEl.textContent = `Código: #${t.code}`;
+    $('#track-msg').textContent = txt.msg;
+    const reasonEl = $('#track-reason');
+    if (reasonEl) {
+      const reason = rejected && t.status && t.status.reason ? t.status.reason : '';
+      reasonEl.hidden = !reason;
+      $('#track-reason-text').textContent = reason;
+    }
+    $('#track-meta').textContent = t.status && t.status.checkedAt > 0
+      ? `Actualizado a las ${new Date(t.status.checkedAt).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' })}`
+      : 'Consultando…';
+    const wa = $('#track-wa');
+    wa.hidden = !rejected;
+    if (rejected) wa.href = waUrl(`¡Hola Yukis Kikis! Mi pedido ${t.status && t.status.label ? t.status.label : ''} (#${t.code}) aparece como no aceptado. ¿Me ayudan?`.replace('  ', ' '));
+  }
+
+  /* Consulta al servidor. 404 = ya no existe o el token no coincide → se deja de seguir. */
+  let trackTimer = 0;
+  let trackBusy = false;
+  async function trackFetch(t) {
+    const ctrl = 'AbortController' in window ? new AbortController() : null;
+    const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 10000);
+    try {
+      const r = await fetch(SB_STATUS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: t.code, token: t.token }),
+        cache: 'no-store',
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (r.status === 404) return { gone: true };
+      if (!r.ok) return { retry: true };
+      const j = await r.json();
+      return j && j.ok ? { status: trackClean(j) } : { retry: true };
+    } catch (_) { return { retry: true }; } finally { clearTimeout(timer); }
+  }
+
+  /* Consulta todos los pedidos en curso (uno por uno, máx. 5).
+     force: consulta también los que ya terminaron (al abrir el seguimiento, recargar o volver a la
+     pestaña). Así un rechazo que se guardó sin motivo se actualiza en cuanto el servidor lo mande. */
+  const trackIsFinal = (t) => !!(t.status && TRACK_FINAL.includes(t.status.stage));
+  async function trackTick(force) {
+    clearTimeout(trackTimer);
+    if (trackBusy) return;
+    const pending = trackLoad().filter((t) => !trackIsFinal(t)
+      || (force === true && !(t.status.stage === 'rechazado' && t.status.reason)));
+    trackBusy = true;
+    let readyCode = '';
+    try {
+      for (const t of pending) {
+        /* También con la pestaña oculta (más lento), para avisar cuando el pedido esté listo */
+        const res = await trackFetch(t);
+        if (res.gone) { trackRemove(t.code); continue; }
+        if (!res.status) continue;
+        const fresh = trackFind(t.code);
+        if (!fresh) continue;                                  // lo quitaron mientras se consultaba
+        const becameReady = res.status.stage === 'listo' && !fresh.readyNotified;
+        trackPatch(t.code, becameReady ? { status: res.status, readyNotified: true, dismissed: false } : { status: res.status });
+        if (becameReady && !readyCode) readyCode = t.code;
+      }
+    } finally { trackBusy = false; }
+    if (readyCode) trackNotifyReady(readyCode);
+    renderTracking();
+    if (trackLoad().some((t) => !trackIsFinal(t))) {
+      trackTimer = setTimeout(trackTick, document.hidden ? TRACK_EVERY_HIDDEN : TRACK_EVERY);
+    }
+  }
+
+  /* ---- Aviso de "pedido listo": timbre (Web Audio, sin archivos), vibración y título de la pestaña ----
+     Los navegadores solo dejan sonar audio después de que la persona tocó la página: el audio se
+     "desbloquea" con el primer toque o tecla (al enviar el pedido ya pasó). */
+  let trackAudio = null;
+  function trackAudioUnlock() {
+    if (!trackCurrent() && !cart.length) return;           // solo quien tiene pedido o carrito
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      if (!trackAudio) trackAudio = new AC();
+      if (trackAudio.state === 'suspended') trackAudio.resume().catch(() => {});
+    } catch (_) { trackAudio = null; }
+  }
+  ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => document.addEventListener(ev, trackAudioUnlock, { passive: true }));
+
+  function trackPlayChime() {
+    const ctx = trackAudio;
+    if (!ctx || ctx.state !== 'running') return false;
+    const start = ctx.currentTime + 0.05;
+    /* Do-Mi-Sol-Do, dos veces: alegre y fácil de reconocer */
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    [0, 0.9].forEach((offset) => {
+      notes.forEach((freq, i) => {
+        const t0 = start + offset + i * 0.14;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.5);
+      });
+    });
+    return true;
+  }
+
+  const TRACK_PAGE_TITLE = document.title;
+  function trackNotifyReady(code) {
+    trackPlayChime();
+    if (navigator.vibrate) { try { navigator.vibrate([250, 120, 250, 120, 400]); } catch (_) { /* sin vibración */ } }
+    const t = trackFind(code);
+    if (document.hidden) document.title = `🎉 ¡Tu pedido${t && t.status && t.status.label ? ` ${t.status.label}` : ''} está listo!`;
+    /* Abre el seguimiento de ese pedido si no hay otra ventana abierta */
+    if (trackModal && askModal.hidden && orderModal.hidden) {
+      trackSelected = code;
+      $('#track-title').textContent = 'Tu pedido';
+      renderTracking();
+      if (trackModal.hidden) showModal(trackModal, '#track-ok');
+    }
+  }
+  function trackStart(now) {
+    clearTimeout(trackTimer);
+    renderTracking();
+    if (now) trackTick(true); else trackTimer = setTimeout(() => trackTick(true), 300);
+  }
+  function openTracking(code, justSent) {
+    const t = (code && trackFind(code)) || trackCurrent();
+    if (!t || !trackModal) return;
+    trackSelected = t.code;
+    $('#track-title').textContent = justSent === true ? '¡Recibimos tu pedido! 🧇' : 'Tu pedido';
+    trackPatch(t.code, { dismissed: false });
+    renderTracking();
+    if (trackModal.hidden) showModal(trackModal, '#track-ok');
+    trackTick(true);
+  }
+  function dismissTrackingPill(code) {
+    if (code) trackPatch(code, { dismissed: true });
+    renderTracking();
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;                 // sigue consultando, más lento (ver trackTick)
+    if (document.title !== TRACK_PAGE_TITLE) document.title = TRACK_PAGE_TITLE;
+    trackTick(true);
+  });
+  trackStart(false);
 
   loadRemote();
   setInterval(loadRemote, 300000);   // cada 5 min (y al volver a la pestaña): 5 veces menos lecturas de Firebase

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <!-- Seguridad: solo se permite cargar código y datos de los orígenes listados. Si agregas una librería o servicio nuevo, agrégalo aquí. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://firestore.googleapis.com https://whkbmhxnjhsjqugjcaas.supabase.co https://cmmfrwumghavwfafsoxe.supabase.co; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Yukis Kikis · Crepas, Waffles y Yukis en Monterrey</title>
   <meta name="description" content="Yukis Kikis, Monterrey N.L.: crepas gourmet, waffles belgas, fresas con crema y Yukis. Arma tu antojo, agrega al carrito y pídelo por WhatsApp. Martes a Domingo de 6:00 PM a 10:30 PM." />
@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer" />
-  <link rel="stylesheet" href="./assets/css/styles.css?v=26" />
+  <link rel="stylesheet" href="./assets/css/styles.css?v=29" />
 </head>
 <body>
 
@@ -384,13 +384,49 @@
     <div class="order-card">
       <div class="order-emoji" aria-hidden="true">🧇</div>
       <h2 id="order-title">¡Recibimos tu pedido! <span id="order-code"></span></h2>
-      <p class="order-sub" id="order-sub">Ya lo estamos preparando. Si necesitamos confirmar algo, te contactamos.</p>
+      <p class="order-sub" id="order-sub">Lo confirmamos en unos minutos; si necesitamos algo, te contactamos.</p>
       <div class="order-actions">
+        <button type="button" class="btn btn-pink" id="order-track" hidden>📍 Ver el estado de mi pedido</button>
         <button type="button" class="btn btn-yellow" id="order-more">Seguir viendo el menú</button>
         <button type="button" class="btn btn-blue" id="order-reset">Volver al inicio</button>
       </div>
     </div>
   </div>
+
+  <!-- ============ SEGUIMIENTO DEL PEDIDO (lo llena app.js con el estado que manda KikisApp) ============ -->
+  <div class="order-modal" id="track-modal" role="dialog" aria-modal="true" aria-labelledby="track-title" hidden>
+    <div class="order-backdrop" data-track-close></div>
+    <div class="order-card track-card">
+      <button type="button" class="track-x" data-track-close aria-label="Cerrar seguimiento">✕</button>
+      <p class="track-kicker">Sigue tu pedido</p>
+      <div class="track-switch" id="track-switch" role="group" aria-label="Elige un pedido" hidden></div>
+      <h2 id="track-title" class="track-title">Tu pedido</h2>
+      <p class="track-num" id="track-num" hidden></p>
+      <p class="track-code" id="track-code"></p>
+      <div class="track-bar" id="track-bar" role="progressbar" aria-label="Progreso de tu pedido" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1">
+        <div class="track-line" aria-hidden="true"><span class="track-fill" id="track-fill"></span></div>
+        <ol class="track-steps" aria-hidden="true">
+          <li data-step="1"><span class="track-dot">🧾</span><span class="track-step-label">Recibido</span></li>
+          <li data-step="2"><span class="track-dot">👍</span><span class="track-step-label">Confirmado</span></li>
+          <li data-step="3"><span class="track-dot">👩‍🍳</span><span class="track-step-label">Preparando</span></li>
+          <li data-step="4"><span class="track-dot">🎉</span><span class="track-step-label">¡Listo!</span></li>
+        </ol>
+      </div>
+      <p class="track-msg" id="track-msg" aria-live="polite"></p>
+      <div class="track-reason" id="track-reason" hidden>
+        <p class="track-reason-title">Motivo:</p>
+        <p class="track-reason-text" id="track-reason-text"></p>
+      </div>
+      <p class="track-meta" id="track-meta"></p>
+      <div class="order-actions">
+        <a class="btn btn-wa" id="track-wa" href="#" target="_blank" rel="noopener" hidden><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Escríbenos por WhatsApp</a>
+        <button type="button" class="btn btn-yellow" id="track-ok" data-track-close>Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Burbujas fijas: una por pedido en seguimiento, la más nueva arriba (las llena app.js) -->
+  <div class="track-pills" id="track-pills" role="region" aria-label="Tus pedidos" aria-live="polite" hidden></div>
 
   <a class="wa-float" href="#" data-wa="¡Hola Yukis Kikis!" aria-label="Contáctanos por WhatsApp">
     <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
@@ -406,6 +442,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="./data/puestos.js?v=26"></script>
-  <script src="./assets/js/app.js?v=26"></script>
+  <script src="./assets/js/app.js?v=35"></script>
 </body>
 </html>

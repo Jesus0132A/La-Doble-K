@@ -72,14 +72,50 @@ Al cambiar uno, sube ese número en el HTML que lo carga:
 (`https://jesus0132a.github.io/La-Doble-K/assets/img/brand/og-image.jpg`) porque WhatsApp y Facebook
 no aceptan rutas relativas. Si cambia el dominio, actualízala.
 
+## Pedidos → KikisApp
+
+Los pedidos de la página van a **KikisApp** (Supabase), no a Firebase. `sendOrder()` en
+`assets/js/app.js` los manda a la Edge Function `web-order`
+(`https://whkbmhxnjhsjqugjcaas.supabase.co/functions/v1/web-order`).
+
+1. La función valida el pedido y lo guarda como **por confirmar**, con su número web del día
+   (**W-1, W-2, …**).
+2. En KikisApp aparece en la pestaña **Web → Pedidos web por confirmar**.
+3. Al aceptarlo entra a la lista por preparar, con el mismo número.
+
+Al cliente se le muestra su número W-X y se abre la barra de progreso del pedido. El código
+`#YKxxxx` solo se usa internamente (evita duplicados si la página reintenta el envío).
+
+Si el envío falla, la página ofrece mandar el mismo pedido por WhatsApp, ya escrito.
+
+**Seguimiento del pedido:**
+- Al enviarlo, el servidor devuelve un token secreto. El navegador guarda `{código, token}` en
+  `localStorage` (`yukiskikis_tracking_v1`): máximo 5 pedidos, durante 24 h.
+- Al enviar el pedido se abre la barra de progreso. Después, una burbuja por pedido (abajo a la
+  izquierda, la del más nuevo arriba; hasta 5) abre el seguimiento de ese pedido, y dentro hay
+  botones para cambiar entre pedidos. Cada burbuja se puede ocultar con ✕. Muestra el avance (Recibido → Confirmado → Preparando → ¡Listo! → Entregado), el
+  número `W-X` y, si se rechazó, el motivo que escribió KikisApp.
+- La página consulta la función `web-order-status` cada 15 s (cada 30 s con la pestaña oculta).
+  Deja de consultar cuando el pedido se entrega o se rechaza.
+- Cuando el pedido pasa a **listo**, suena un timbre (generado con Web Audio, sin archivo), el
+  celular vibra, se abre el seguimiento y, si la pestaña está oculta, su título cambia a
+  "🎉 ¡Tu pedido está listo!". Suena una sola vez por pedido. Los navegadores solo permiten el
+  sonido si la persona tocó la página en esa visita; al enviar el pedido eso ya pasó.
+
+**Pruebas:** abierta desde `localhost`, la página manda los pedidos al proyecto de
+**desarrollo** de Supabase (`cmmfrwumghavwfafsoxe`), nunca a producción. Así puedes probar
+sin ensuciar las ventas reales.
+
+Firebase se sigue usando para lo que la página **lee**: precios, avisos y puestos (`config/site`).
+
 ## Seguridad
 
-La página escribe pedidos en Firestore **sin iniciar sesión**, así que la seguridad real
-depende de las reglas de Firebase, no del código de la página. Las reglas están en `firebase/`:
+La página ya no escribe en Firebase: solo lee `config/site`. Las reglas en `firebase/`
+cierran todo lo demás a quien no sea administrador:
 
 | Archivo                         | Qué protege                                         |
 |---------------------------------|-----------------------------------------------------|
-| `firebase/firestore.rules`      | Pedidos, contador, configuración, stats y privado   |
+| `firebase/firestore.rules`      | Configuración, pedidos viejos, stats y privado      |
 | `firebase/database.rules.json`  | Realtime Database (no se usa: cerrada)              |
 | `firebase/storage.rules`        | Storage (no se usa: cerrado)                        |
 
@@ -96,7 +132,9 @@ Configuración que **no** vive en el repo y hay que mantener en la consola:
 - Google Cloud Console → APIs & Services → Credentials → la API key: restringir a
   *HTTP referrers* `https://jesus0132a.github.io/*` (y `http://localhost:*` para pruebas) y solo a
   las APIs Cloud Firestore e Identity Toolkit.
-- App Check (reCAPTCHA) para frenar pedidos falsos automatizados.
+
+Los límites contra pedidos falsos viven en la Edge Function `web-order` del repo de KikisApp:
+valida campos, limita pedidos seguidos por teléfono y admite Cloudflare Turnstile como opción.
 
 La `apiKey` de Firebase que aparece en el código **no es un secreto**: identifica el proyecto.
 Lo que protege los datos son las reglas y lo anterior. Nunca subas al repo contraseñas,

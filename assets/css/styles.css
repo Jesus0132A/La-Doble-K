@@ -772,3 +772,91 @@ body.cart-open, body.modal-open { overflow: hidden; }
 .card-simple .card-from b { font-family: var(--f-head); font-weight: 900; font-size: 19px; color: var(--red); }
 .brand-slides { position: relative; aspect-ratio: 3 / 2; height: auto; border-radius: 14px; background: #fff; }
 .brand-slides img { height: 100%; object-fit: cover; }
+
+/* ---------- Seguimiento del pedido (estado que manda KikisApp) ---------- */
+.btn-pink { background: var(--pink); color: var(--ink); }
+.track-card { text-align: center; padding-top: 34px; }
+.track-x {
+  position: absolute; top: 10px; right: 12px; width: 40px; height: 40px; border-radius: 50%;
+  border: 3px solid var(--ink); background: var(--white); color: var(--ink); font-weight: 900; font-size: 16px; cursor: pointer;
+}
+.track-kicker { font-family: var(--f-head); font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+.track-card .track-title { margin: 0; }
+.track-num { margin: 8px 0 0; font-family: var(--f-head); font-weight: 900; font-size: clamp(40px, 12vw, 56px); line-height: 1; color: var(--red); }
+.track-num[hidden] { display: none; }
+.track-code { margin: 6px 0 0; color: var(--muted); font-weight: 700; font-size: 14px; }
+
+.track-bar { position: relative; margin: 22px 4px 6px; }
+.track-line { position: absolute; left: 12.5%; right: 12.5%; top: 19px; height: 8px; border-radius: var(--r-pill); background: var(--cream-2); border: 2px solid var(--ink); overflow: hidden; }
+.track-fill { display: block; height: 100%; width: 0; background: var(--blue); transition: width .6s ease; }
+.track-steps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; margin: 0; padding: 0; }
+.track-steps li { display: grid; justify-items: center; gap: 6px; }
+.track-dot {
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 20px;
+  background: var(--white); border: 3px solid var(--ink); filter: grayscale(1); opacity: .55;
+  transition: transform .3s ease, opacity .3s ease, background .3s ease;
+}
+.track-step-label { font-size: 12px; font-weight: 800; color: var(--muted); line-height: 1.15; }
+.track-steps li.is-done .track-dot { filter: none; opacity: 1; background: var(--yellow); }
+.track-steps li.is-current .track-dot { filter: none; opacity: 1; background: var(--yellow); transform: scale(1.12); box-shadow: 0 4px 0 rgba(11,19,64,.9); }
+.track-steps li.is-current .track-step-label { color: var(--ink); }
+.track-bar.is-ready .track-fill { background: #25D366; }
+.track-bar.is-ready li.is-current .track-dot { background: #25D366; }
+.track-bar.is-rejected .track-fill { background: var(--red); }
+.track-bar.is-rejected .track-dot { filter: grayscale(1); opacity: .35; }
+
+.track-msg { margin: 16px 0 0; font-weight: 800; font-size: 17px; color: var(--ink); line-height: 1.35; }
+.track-reason { margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: #FFF1F1; border: 2px solid var(--red); text-align: left; }
+.track-reason[hidden] { display: none; }
+.track-reason-title { margin: 0; font-size: 13px; font-weight: 900; color: var(--red); text-transform: uppercase; letter-spacing: .04em; }
+.track-reason-text { margin: 4px 0 0; font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.35; overflow-wrap: anywhere; }
+.track-meta { margin: 6px 0 0; color: var(--muted); font-size: 13px; min-height: 1em; }
+.track-card .order-actions { margin-top: 18px; }
+
+/* Cambiar entre pedidos dentro del seguimiento */
+.track-switch { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0 4px; }
+.track-switch[hidden] { display: none; }
+.track-switch-btn {
+  min-height: 36px; padding: 4px 14px; border-radius: var(--r-pill); border: 2px solid var(--ink);
+  background: #fff; color: var(--ink); font: inherit; font-weight: 800; font-size: 14px; cursor: pointer;
+}
+.track-switch-btn.is-ready { border-color: #25D366; }
+.track-switch-btn.is-rejected { border-color: var(--red); }
+.track-switch-btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.track-switch-btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+
+/* Burbujas fijas: abajo a la izquierda, sin tapar el botón de WhatsApp (abajo a la derecha).
+   Una por pedido; la más nueva arriba. */
+.track-pills {
+  position: fixed; left: 16px; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: var(--z-wa);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  max-width: calc(100% - 108px); max-height: calc(100vh - 140px); overflow-y: auto; padding: 2px 2px 6px;
+}
+.track-pills[hidden], body.cart-open .track-pills, body.modal-open .track-pills { display: none; }
+.track-pill {
+  display: flex; align-items: stretch; width: max-content; max-width: 100%;
+  background: var(--ink); color: #fff; border: 3px solid var(--ink); border-radius: var(--r-pill);
+  box-shadow: 0 5px 0 rgba(11,19,64,.35); overflow: hidden; flex: none;
+}
+.track-pill.is-new { animation: popIn .35s cubic-bezier(.2,1.2,.3,1); }
+.track-pill-open {
+  display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 6px 8px 16px; min-width: 0;
+  background: none; border: 0; color: inherit; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; text-align: left;
+}
+.track-pill-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.track-pill-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 0 rgba(255,199,0,.7); animation: trackPulse 1.8s ease-out infinite; }
+.track-pill.is-ready .track-pill-dot { background: #25D366; animation: none; }
+.track-pill.is-rejected .track-pill-dot { background: var(--red); animation: none; }
+.track-pill-x { flex: none; width: 44px; background: rgba(255,255,255,.12); border: 0; color: #fff; font-weight: 900; font-size: 14px; cursor: pointer; }
+.track-pill-open:focus-visible, .track-pill-x:focus-visible { outline: 3px solid var(--yellow); outline-offset: -3px; }
+@keyframes trackPulse { 70% { box-shadow: 0 0 0 10px rgba(255,199,0,0); } 100% { box-shadow: 0 0 0 0 rgba(255,199,0,0); } }
+
+@media (max-width: 420px) {
+  .track-step-label { font-size: 11px; }
+  .track-dot { width: 38px; height: 38px; font-size: 17px; }
+  .track-line { top: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track-pill-dot { animation: none; }
+  .track-fill, .track-dot { transition: none; }
+}
