@@ -20,7 +20,7 @@
     openMinutes: 18 * 60,                // 6:00 PM
     closeMinutes: 22 * 60 + 30,          // 10:30 PM
     closedDay: 1,                        // 0 = Domingo … 1 = Lunes (día de descanso)
-    maps: 'https://maps.app.goo.gl/zuhFiZuH5n8V4cHaA',
+   maps: 'https://maps.app.goo.gl/72SbyoafHYyVFLhG9',
     localLabel: 'Nuestro local (Av. de los Astros 1305)',
     /* Formas de pago. La tarjeta se cobra con terminal (en el local/puesto o llevándola a domicilio).
        Para transferencia, llena tus datos; si los dejas vacíos, se los mandas por WhatsApp al cliente. */
