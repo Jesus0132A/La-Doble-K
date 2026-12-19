@@ -27,7 +27,7 @@ window.YK_PUESTOS = [
     market: 'Mercado de la Plutarco',
     name: 'Puesto del Mercado de la Plutarco', short: 'Plutarco',
     where: 'Mercado de la Plutarco, Fundadores del Ejido 5140',
-    opens: '18:00', closes: '22:30', maps: '',
+    opens: '18:00', closes: '22:30', maps: 'https://maps.app.goo.gl/LASV5XzWLUZjXdfh7',
     available: true, note: ''
   },
   {
@@ -35,7 +35,7 @@ window.YK_PUESTOS = [
     market: 'San Carlos',
     name: 'Puesto de San Carlos', short: 'San Carlos',
     where: 'San Carlos, cerca de Cam. de la Pradera, Barrio San Carlos, 64102 Monterrey, N.L.',
-    opens: '18:00', closes: '22:30', maps: '',
+    opens: '18:00', closes: '22:30', maps: 'https://maps.app.goo.gl/ph34PG3ZhLJonqma7',
     available: true, note: ''
   },
   {
@@ -43,7 +43,7 @@ window.YK_PUESTOS = [
     market: 'Solidaridad',
     name: 'Puesto de Solidaridad', short: 'Solidaridad',
     where: 'Solidaridad, Orto 522-508, Barrio La Moderna, 64102 Monterrey, N.L.',
-    opens: '18:00', closes: '22:30', maps: '',
+    opens: '18:00', closes: '22:30', maps: 'https://maps.app.goo.gl/EonHQhvsKJAAzELf9',
     available: true, note: ''
   },
   {
@@ -51,7 +51,7 @@ window.YK_PUESTOS = [
     market: 'Av. de los Astros',
     name: 'Carrito 1', short: 'Carrito 1',
     where: 'Av. de los Astros 1207-1223, Barrio Santa Isabel, 64102 Monterrey, N.L. (parte de arriba, muy cerca de nuestro local)',
-    opens: '18:00', closes: '22:30', maps: '',
+    opens: '18:00', closes: '22:30', maps: 'https://maps.app.goo.gl/72SbyoafHYyVFLhG9',
     available: true, note: ''
   },
   {
@@ -59,7 +59,7 @@ window.YK_PUESTOS = [
     market: 'Av. de los Astros',
     name: 'Carrito 2', short: 'Carrito 2',
     where: 'Av. de los Astros 1207-1223, Barrio Santa Isabel, 64102 Monterrey, N.L. (parte de abajo, muy cerca de nuestro local)',
-    opens: '18:00', closes: '22:30', maps: '',
+    opens: '18:00', closes: '22:30', maps: 'https://maps.app.goo.gl/72SbyoafHYyVFLhG9',
     available: true, note: ''
   },
   {
@@ -67,7 +67,7 @@ window.YK_PUESTOS = [
     market: 'Penitenciaría',
     name: 'Puesto de la Penitenciaría', short: 'Penitenciaría',
     where: 'Mercado de la Penitenciaría, por PLUSWAY, Río Potomac 164 A, Central, 64190 Monterrey, N.L.',
-    opens: '09:00', closes: '15:00', maps: '',
+    opens: '09:00', closes: '15:00', maps: 'https://maps.app.goo.gl/Kz38Y4LE1EfYgPZj9',
     available: true, note: ''
   }
   /* Ejemplo para agregar otro (quita los símbolos de comentario y cambia los datos):
