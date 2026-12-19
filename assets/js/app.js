@@ -47,7 +47,7 @@
     video: {
       scrub: 0.5,                        // suavizado de GSAP ScrollTrigger (0.5 – 1)
       smoothing: 0.18,                   // suavizado de respaldo si GSAP no cargó
-      version: '15',                    // sube este número cuando cambies un video, para que los celulares no usen la copia vieja guardada
+      version: '16',                    // sube este número cuando cambies un video, para que los celulares no usen la copia vieja guardada
       loadTimeout: 9000,                 // ms de espera por video antes de probar el siguiente
       maxRetries: 3                      // reintentos automáticos si el video se pierde
     }
