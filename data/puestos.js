@@ -23,10 +23,34 @@
    ========================================================================= */
 window.YK_PUESTOS = [
   {
+    id: 'lun-plutarco', day: 1,
+    market: 'Mercado de la Plutarco',
+    name: 'Puesto del Mercado de la Plutarco', short: 'Plutarco',
+    where: 'Mercado de la Plutarco, Fundadores del Ejido 5140',
+    opens: '18:00', closes: '22:30', maps: '',
+    available: true, note: ''
+  },
+  {
+    id: 'jue-san-carlos', day: 4,
+    market: 'San Carlos',
+    name: 'Puesto de San Carlos', short: 'San Carlos',
+    where: 'San Carlos, cerca de Cam. de la Pradera, Barrio San Carlos, 64102 Monterrey, N.L.',
+    opens: '18:00', closes: '22:30', maps: '',
+    available: true, note: ''
+  },
+  {
+    id: 'vie-solidaridad', day: 5,
+    market: 'Solidaridad',
+    name: 'Puesto de Solidaridad', short: 'Solidaridad',
+    where: 'Solidaridad, Orto 522-508, Barrio La Moderna, 64102 Monterrey, N.L.',
+    opens: '18:00', closes: '22:30', maps: '',
+    available: true, note: ''
+  },
+  {
     id: 'sab-astros-arriba', day: 6,
     market: 'Av. de los Astros',
     name: 'Carrito 1', short: 'Carrito 1',
-    where: 'Av. de los Astros, en la parte de arriba (muy cerca de nuestro local)',
+    where: 'Av. de los Astros 1207-1223, Barrio Santa Isabel, 64102 Monterrey, N.L. (parte de arriba, muy cerca de nuestro local)',
     opens: '18:00', closes: '22:30', maps: '',
     available: true, note: ''
   },
@@ -34,7 +58,7 @@ window.YK_PUESTOS = [
     id: 'sab-astros-abajo', day: 6,
     market: 'Av. de los Astros',
     name: 'Carrito 2', short: 'Carrito 2',
-    where: 'Av. de los Astros, en la parte de abajo (muy cerca de nuestro local)',
+    where: 'Av. de los Astros 1207-1223, Barrio Santa Isabel, 64102 Monterrey, N.L. (parte de abajo, muy cerca de nuestro local)',
     opens: '18:00', closes: '22:30', maps: '',
     available: true, note: ''
   },
@@ -42,16 +66,8 @@ window.YK_PUESTOS = [
     id: 'dom-penitenciaria', day: 0,
     market: 'Penitenciaría',
     name: 'Puesto de la Penitenciaría', short: 'Penitenciaría',
-    where: 'Mercado de la Penitenciaría, por la mañana',   // ← agrega aquí a la altura de qué calle: 'Mercado de la Penitenciaría, a la altura de …'
+    where: 'Mercado de la Penitenciaría, por PLUSWAY, Río Potomac 164 A, Central, 64190 Monterrey, N.L.',
     opens: '09:00', closes: '15:00', maps: '',
-    available: true, note: ''
-  },
-  {
-    id: 'lun-mercado', day: 1,
-    market: 'Mercado del lunes',
-    name: 'Puesto del lunes', short: 'Puesto del lunes',
-    where: 'Ubicación por confirmar. ¡Pronto la compartimos aquí!',   // ← escribe aquí el mercado y a la altura de qué calle
-    opens: '18:00', closes: '22:30', maps: '',
     available: true, note: ''
   }
   /* Ejemplo para agregar otro (quita los símbolos de comentario y cambia los datos):
